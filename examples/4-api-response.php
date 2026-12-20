@@ -26,7 +26,10 @@ class ApiResponseWithHttpStatus
 
     public function send(): void
     {
-        http_response_code($this->status->value);
+        // in a web request (from the command line the output has started: no header)
+        if (!headers_sent()) {
+            http_response_code($this->status->value);
+        }
 
         echo json_encode([
             'status' => $this->status->value,
@@ -47,7 +50,9 @@ class ApiResponseWithSeparateEnums
     public function send(): void
     {
         $statusText = HttpStatusText::fromHttpStatusCode($this->statusCode);
-        http_response_code($this->statusCode->value);
+        if (!headers_sent()) {
+            http_response_code($this->statusCode->value);
+        }
 
         echo json_encode([
             'status' => $this->statusCode->value,

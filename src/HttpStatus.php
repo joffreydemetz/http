@@ -8,7 +8,15 @@
 namespace JDZ\Utils;
 
 /**
- * HTTP Statuses as registered by IANA
+ * The HTTP status codes of the IANA registry, each with its reason phrase (getText())
+ * and its Symfony-style constant name (getAlias()). The one to use: HttpStatusCode,
+ * HttpStatusText and HttpStatusAlias are deprecated.
+ *
+ * The reason phrases follow the registry, except: 413 and 422 keep their names from
+ * before RFC 9110 ("Payload Too Large", "Unprocessable Entity", as Symfony has them;
+ * the registry now says "Content Too Large", "Unprocessable Content"), and 418 is
+ * "I'm a teapot" (the registry lists it as unused). 104 and 510 carry the registry's
+ * "(TEMPORARY)" / "(OBSOLETE)" note; 3.0.0 drops it.
  *
  * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
  */
@@ -87,15 +95,29 @@ enum HttpStatus: int
   case HTTP_510 = 510;
   case HTTP_511 = 511;
 
+  /**
+   * The status whose case name is $name (`'HTTP_404'`), exact match.
+   *
+   * @throws \ValueError  when there is no such case
+   */
   public static function fromName(string $name): static
   {
-    $constName = static::class . '::' . $name;
-    if (!defined($constName)) {
-      throw new \ValueError(static::class . '::' . $name . ' not found');
+    // a loop on the cases (it read constant(), typed mixed); same results and message
+    foreach (static::cases() as $case) {
+      if ($case->name === $name) {
+        return $case;
+      }
     }
-    return constant($constName);
+    throw new \ValueError(static::class . '::' . $name . ' not found');
   }
 
+  /**
+   * The status whose alias is $alias (`'HTTP_NOT_FOUND'`), exact match. A case name
+   * (`'HTTP_404'`) is accepted too: what is not an alias goes to fromName(), so the
+   * error message of an unknown alias names a case.
+   *
+   * @throws \ValueError  when it is neither an alias nor a case name
+   */
   public static function fromAlias(string $alias): static
   {
     foreach (self::cases() as $case) {
@@ -106,6 +128,25 @@ enum HttpStatus: int
     return self::fromName($alias);
   }
 
+  /**
+   * The status whose reason phrase is $text (`'Not Found'`), exact match (case and
+   * spaces count). It replaces HttpStatusText::from() + HttpStatusCode::fromHttpStatusText().
+   *
+   * @throws \ValueError  when no status has this text
+   */
+  public static function fromText(string $text): static
+  {
+    foreach (self::cases() as $case) {
+      if ($case->getText() === $text) {
+        return $case;
+      }
+    }
+    throw new \ValueError(static::class . ': no status has the text "' . $text . '"');
+  }
+
+  /**
+   * The reason phrase (`'Not Found'`); see the class doc for 104, 413, 418, 422, 510.
+   */
   public function getText(): string
   {
     return match ($this) {
@@ -175,6 +216,9 @@ enum HttpStatus: int
     };
   }
 
+  /**
+   * The Symfony-style constant name (`'HTTP_NOT_FOUND'`).
+   */
   public function getAlias(): string
   {
     return match ($this) {

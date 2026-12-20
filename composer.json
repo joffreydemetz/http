@@ -1,13 +1,13 @@
 {
     "name": "jdz/http",
     "type": "library",
-    "description": "A PHP library to handle HTTP status HTTP statuses.",
+    "description": "The HTTP status codes as a PHP enum, with their reason phrases and Symfony-style names.",
     "keywords": [
         "JDZ",
-        "utilities",
         "http",
         "status",
-        "core"
+        "status-code",
+        "enum"
     ],
     "homepage": "https://jdz.joffreydemetz.com/http",
     "license": "MIT",

@@ -8,6 +8,7 @@
 namespace JDZ\Utils\Tests;
 
 use JDZ\Utils\HttpStatus;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class HttpStatusTest extends TestCase
@@ -43,6 +44,46 @@ class HttpStatusTest extends TestCase
     {
         $this->expectException(\ValueError::class);
         HttpStatus::fromName('INVALID_STATUS');
+    }
+
+    public static function notCaseNames(): iterable
+    {
+        yield 'a method' => ['cases'];
+        yield 'another method' => ['fromName'];
+        yield 'empty' => [''];
+        yield 'leading space' => [' HTTP_200'];
+        yield 'lower case' => ['http_200'];
+    }
+
+    #[DataProvider('notCaseNames')]
+    public function testFromNameRefusesWhatIsNotACaseName(string $name): void
+    {
+        $this->expectException(\ValueError::class);
+        $this->expectExceptionMessage(HttpStatus::class . '::' . $name . ' not found');
+        HttpStatus::fromName($name);
+    }
+
+    public function testFromTextFindsEveryStatus(): void
+    {
+        foreach (HttpStatus::cases() as $status) {
+            $this->assertSame($status, HttpStatus::fromText($status->getText()), $status->name);
+        }
+    }
+
+    public static function notTexts(): iterable
+    {
+        yield 'lower case' => ['not found'];
+        yield 'trailing space' => ['Not Found '];
+        yield 'empty' => [''];
+        yield 'an alias' => ['HTTP_NOT_FOUND'];
+    }
+
+    #[DataProvider('notTexts')]
+    public function testFromTextIsExact(string $text): void
+    {
+        $this->expectException(\ValueError::class);
+        $this->expectExceptionMessage(HttpStatus::class . ': no status has the text "' . $text . '"');
+        HttpStatus::fromText($text);
     }
 
     public function testFromAlias(): void

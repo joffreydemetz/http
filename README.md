@@ -1,112 +1,70 @@
 # JDZ HTTP Status
 
-Some useful utilities for HTTP responses (codes).
+The HTTP status codes as a PHP enum, each with its reason phrase and its Symfony-style name.
+
+## Requirements
+
+- PHP 8.2 or higher (tested on PHP 8.2 to 8.6)
 
 ## Installation
-
-To install this library, use Composer:
 
 ```sh
 composer require jdz/http
 ```
 
-## Versions 
-
-**V1**: Provides three separate enums: `HttpStatusCode`, `HttpStatusText`, and `HttpStatusAlias`.
-
-**V2**: Added a single combined enum: `HttpStatus` with methods to get code, text, and alias.
-
-**Both approaches are valid and produce the same results!**
-The three separate enums (`HttpStatusCode`, `HttpStatusText`, `HttpStatusAlias`) do exactly the same thing as `HttpStatus`, but `HttpStatus` combines them into a single, more convenient API with built-in `getText()` and `getAlias()` methods.
-
-### Use HttpStatus when:
-- You want a simple, all-in-one solution
-- You need code, text, and alias together
-- You prefer a cleaner API
-
-```php
-$status = HttpStatus::HTTP_200;
-echo $status->value;       // 200
-echo $status->getText();   // OK
-echo $status->getAlias();  // HTTP_OK
-```
-
-### Use Separate Enums when:
-- You only need specific information (e.g., just codes)
-- You want more granular control
-- You're building a more complex system with specific requirements
-
-```php
-$code = HttpStatusCode::HTTP_200;
-$text = HttpStatusText::fromHttpStatusCode($code);
-$alias = HttpStatusAlias::fromHttpStatusCode($code);
-
-echo $code->value;   // 200
-echo $text->value;   // OK
-echo $alias->value;  // HTTP_OK
-```
-
 ## Usage
 
-### HttpStatus
-The HttpStatus enum provides numeric values for HTTP status codes [https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml](as registered by IANA).
+`JDZ\Utils\HttpStatus` is a backed enum (`int`) of the status codes of the
+[IANA registry](https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml).
 
 ```php
-<?php
-$status = \JDZ\Utils\HttpStatus::HTTP_200;
-echo $status->value;       // 200
-echo $status->getText();   // OK
-echo $status->getAlias();  // HTTP_OK
+use JDZ\Utils\HttpStatus;
+
+$status = HttpStatus::HTTP_404;
+echo $status->value;       // 404
+echo $status->getText();   // Not Found
+echo $status->getAlias();  // HTTP_NOT_FOUND
 ```
 
-### HttpStatusCode
-The HttpStatusCode enum provides numeric values for HTTP status codes.
+### Finding a status
+
+Each method returns the case, or throws a `\ValueError`; every match is exact (case and spaces count).
 
 ```php
-<?php
-$statusCode = \JDZ\Utils\HttpStatusCode::HTTP_200;
-echo $statusCode->value; // 200
+HttpStatus::from(404);                   // the code (PHP's own from() / tryFrom())
+HttpStatus::fromName('HTTP_404');        // the case name
+HttpStatus::fromAlias('HTTP_NOT_FOUND'); // the alias; a case name is accepted too
+HttpStatus::fromText('Not Found');       // the reason phrase (since 2.1.0)
 ```
 
-### HttpStatusText
-The HttpStatusText enum provides text values for HTTP status codes.
+`fromAlias()` hands what is not an alias to `fromName()`, so the message of an unknown
+alias names a case: `JDZ\Utils\HttpStatus::HTTP_NOPE not found`.
 
-```php
-<?php
-$statusText = \JDZ\Utils\HttpStatusText::HTTP_200;
-echo $statusText->value; // OK
-```
+### Reason phrases
 
-### HttpStatusAlias
-The HttpStatusAlias enum provides alias values for HTTP status codes.
+They follow the registry, except:
 
-```php
-<?php
-$statusAlias = \JDZ\Utils\HttpStatusAlias::HTTP_200;
-echo $statusAlias->value; // HTTP_OK
-```
+- 413 and 422 keep their names from before RFC 9110, as Symfony has them: "Payload Too Large",
+  "Unprocessable Entity" (the registry now says "Content Too Large", "Unprocessable Content");
+- 418 is "I'm a teapot" (the registry lists it as unused);
+- 104 and 510 carry the registry's note: "Upload Resumption Supported (TEMPORARY)",
+  "Not Extended (OBSOLETE)". 3.0.0 drops the note.
 
-### Converting Between Enums
-You can convert between the different enums using the provided static methods.
+## Deprecated: `HttpStatusCode`, `HttpStatusText`, `HttpStatusAlias`
 
-```php
-<?php
-use JDZ\Utils\HttpStatusCode;
-use JDZ\Utils\HttpStatusText;
-use JDZ\Utils\HttpStatusAlias;
+The first API (1.x) has one enum per value, the same cases as `HttpStatus`, and converts between
+them by case name. It still works in 2.x, is deprecated since 2.1.0 and is removed in 3.0.0:
 
-$statusCode = HttpStatusCode::HTTP_200;
-$statusText = HttpStatusText::fromHttpStatusCode($statusCode);
-$statusAlias = HttpStatusAlias::fromHttpStatusCode($statusCode);
-
-echo $statusText->value; // OK
-echo $statusAlias->value; // HTTP_OK
-```
+| 2.x | With `HttpStatus` |
+|---|---|
+| `HttpStatusCode::HTTP_200->value` | `HttpStatus::HTTP_200->value` |
+| `HttpStatusText::HTTP_200->value` | `HttpStatus::HTTP_200->getText()` |
+| `HttpStatusAlias::HTTP_200->value` | `HttpStatus::HTTP_200->getAlias()` |
+| `HttpStatusCode::fromHttpStatusText(HttpStatusText::from($text))` | `HttpStatus::fromText($text)` |
+| `HttpStatusCode::fromHttpStatusAlias(HttpStatusAlias::from($alias))` | `HttpStatus::fromAlias($alias)` |
+| `HttpStatusCode::fromName($name)` (and the two others) | `HttpStatus::fromName($name)` |
 
 ## Examples
-
-This directory contains examples demonstrating how to use the JDZ HTTP Utils library.
-You can run any example using PHP from the command line:
 
 ```bash
 php examples/1-basic-usage.php
@@ -118,59 +76,23 @@ php examples/6-all-categories.php
 php examples/7-from-alias.php
 ```
 
-### 1. HttpStatus enum (v 2.0) (`1-basic-usage.php`)
-Shows how to use the **HttpStatus** enum (combined approach) to get status codes, text descriptions, and aliases all from one enum.
-
-**Key Points:**
-- Single enum provides all information
-- Simple API with `getText()` and `getAlias()` methods
-- Clean and concise code
-
-### 2. Separate Enums (v 1.0) (`2-separate-enums.php`)
-Demonstrates using **HttpStatusCode**, **HttpStatusText**, and **HttpStatusAlias** separately to achieve the same results.
-
-**Key Points:**
-- Three separate enums for different purposes
-- More granular control
-- Can convert between enums using `from*()` methods
-
-### 3. Comparison (`3-comparison.php`)
-Side-by-side comparison showing that both approaches (HttpStatus vs. separate enums) produce identical results.
-
-### 4. API Response (`4-api-response.php`)
-Real-world example showing how to use both approaches in API response classes.
-
-**Key Points:**
-- Practical API implementation
-- Error handling examples
-- JSON response formatting
-
-### 5. Dynamic Lookup (`5-dynamic-lookup.php`)
-Shows how to dynamically look up status codes using the `fromName()` method in both approaches.
-
-**Key Points:**
-- Runtime status code resolution
-- Error handling with `ValueError`
-- Useful for configuration-driven applications
-
-### 6. All Categories (`6-all-categories.php`)
-Comprehensive example working with all HTTP status categories (1xx through 5xx).
-
-### 7. Using fromAlias() (`7-from-alias.php`)
-Demonstrates the `fromAlias()` method for retrieving status codes by their alias string.
+1. `1-basic-usage.php` — `HttpStatus`: code, text and alias from one enum.
+2. `2-separate-enums.php` — the deprecated `HttpStatusCode` / `HttpStatusText` / `HttpStatusAlias` and their `from*()` conversions.
+3. `3-comparison.php` — both APIs side by side, same results.
+4. `4-api-response.php` — both APIs in API response classes, with error handling and JSON.
+5. `5-dynamic-lookup.php` — `fromName()` at run time, the `ValueError` of an unknown name.
+6. `6-all-categories.php` — every status, 1xx to 5xx.
+7. `7-from-alias.php` — `fromAlias()`, and its fallback to case names.
 
 ## Testing
 
-To run the tests, use PHPUnit:
-
 ```sh
-composer test 
-# or 
-composer test -- --testdox
-
-# details 
-vendor/bin/phpunit --colors=always --testdox
+composer test
 ```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md); [UPGRADE.md](UPGRADE.md) lists what 3.0.0 changes.
 
 ## License
 

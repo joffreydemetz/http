@@ -37,6 +37,24 @@ class EnumConsistencyTest extends TestCase
         );
     }
 
+    /** what jizy-framework's Response does with the trio, done with HttpStatus alone */
+    #[DataProvider('statuses')]
+    public function testHttpStatusReplacesTheTrioConversions(HttpStatus $status): void
+    {
+        $text = HttpStatusText::fromName($status->name);
+        $alias = HttpStatusAlias::fromName($status->name);
+
+        $this->assertSame(HttpStatusCode::fromHttpStatusText($text)->value, HttpStatus::fromText($text->value)->value);
+        $this->assertSame(HttpStatusCode::fromHttpStatusAlias($alias)->value, HttpStatus::fromAlias($alias->value)->value);
+    }
+
+    public function testTheTrioIsDeprecated(): void
+    {
+        foreach ([HttpStatusCode::class, HttpStatusText::class, HttpStatusAlias::class] as $enum) {
+            $this->assertStringContainsString('@deprecated since 2.1.0', (string)(new \ReflectionEnum($enum))->getDocComment(), $enum);
+        }
+    }
+
     public function testTheValueEnumsHoldNoOtherStatus(): void
     {
         $names = array_column(HttpStatus::cases(), 'name');

@@ -14,6 +14,9 @@ use JDZ\Utils\HttpStatusText;
  * Alias values for HTTP Status codes as registered by IANA
  *
  * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
+ * @deprecated since 2.1.0, removed in 3.0.0: use HttpStatus, which holds the code, the
+ *             text and the alias of each status: HttpStatus::fromAlias($alias), then ->value,
+ *             ->getText(), ->getAlias()
  */
 enum HttpStatusAlias: string
 {
@@ -90,20 +93,33 @@ enum HttpStatusAlias: string
   case HTTP_510 = 'HTTP_NOT_EXTENDED';
   case HTTP_511 = 'HTTP_NETWORK_AUTHENTICATION_REQUIRED';
 
+  /**
+   * The status whose case name is $name (`'HTTP_404'`), exact match.
+   *
+   * @throws \ValueError  when there is no such case
+   */
   public static function fromName(string $name): static
   {
-    $constName = static::class . '::' . $name;
-    if (!defined($constName)) {
-      throw new \ValueError(static::class . '::' . $name . ' not found');
+    // a loop on the cases (it read constant(), typed mixed); same results and message
+    foreach (static::cases() as $case) {
+      if ($case->name === $name) {
+        return $case;
+      }
     }
-    return constant($constName);
+    throw new \ValueError(static::class . '::' . $name . ' not found');
   }
 
+  /**
+   * The same status, from its code enum (matched by case name).
+   */
   public static function fromHttpStatusCode(HttpStatusCode $statusCode): static
   {
     return self::fromName($statusCode->name);
   }
 
+  /**
+   * The same status, from its text enum (matched by case name).
+   */
   public static function fromHttpStatusText(HttpStatusText $statusText): static
   {
     return self::fromName($statusText->name);
