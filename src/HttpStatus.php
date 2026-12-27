@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
@@ -9,14 +11,13 @@ namespace JDZ\Utils;
 
 /**
  * The HTTP status codes of the IANA registry, each with its reason phrase (getText())
- * and its Symfony-style constant name (getAlias()). The one to use: HttpStatusCode,
- * HttpStatusText and HttpStatusAlias are deprecated.
+ * and its Symfony-style constant name (getAlias()).
  *
  * The reason phrases follow the registry, except: 413 and 422 keep their names from
  * before RFC 9110 ("Payload Too Large", "Unprocessable Entity", as Symfony has them;
  * the registry now says "Content Too Large", "Unprocessable Content"), and 418 is
- * "I'm a teapot" (the registry lists it as unused). 104 and 510 carry the registry's
- * "(TEMPORARY)" / "(OBSOLETE)" note; 3.0.0 drops it.
+ * "I'm a teapot" (the registry lists it as unused). The registry's notes on 104
+ * (temporary) and 510 (obsolete) are not part of their phrase.
  *
  * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
  */
@@ -102,8 +103,7 @@ enum HttpStatus: int
      */
     public static function fromName(string $name): static
     {
-        // a loop on the cases (it read constant(), typed mixed); same results and message
-        foreach (static::cases() as $case) {
+        foreach (self::cases() as $case) {
             if ($case->name === $name) {
                 return $case;
             }
@@ -130,7 +130,7 @@ enum HttpStatus: int
 
     /**
      * The status whose reason phrase is $text (`'Not Found'`), exact match (case and
-     * spaces count). It replaces HttpStatusText::from() + HttpStatusCode::fromHttpStatusText().
+     * spaces count).
      *
      * @throws \ValueError  when no status has this text
      */
@@ -145,7 +145,7 @@ enum HttpStatus: int
     }
 
     /**
-     * The reason phrase (`'Not Found'`); see the class doc for 104, 413, 418, 422, 510.
+     * The reason phrase (`'Not Found'`); see the class doc for 413, 418 and 422.
      */
     public function getText(): string
     {
@@ -154,7 +154,7 @@ enum HttpStatus: int
             self::HTTP_101 => 'Switching Protocols',
             self::HTTP_102 => 'Processing',
             self::HTTP_103 => 'Early Hints',
-            self::HTTP_104 => 'Upload Resumption Supported (TEMPORARY)',
+            self::HTTP_104 => 'Upload Resumption Supported',
             self::HTTP_200 => 'OK',
             self::HTTP_201 => 'Created',
             self::HTTP_202 => 'Accepted',
@@ -211,7 +211,7 @@ enum HttpStatus: int
             self::HTTP_506 => 'Variant Also Negotiates',
             self::HTTP_507 => 'Insufficient Storage',
             self::HTTP_508 => 'Loop Detected',
-            self::HTTP_510 => 'Not Extended (OBSOLETE)',
+            self::HTTP_510 => 'Not Extended',
             self::HTTP_511 => 'Network Authentication Required',
         };
     }

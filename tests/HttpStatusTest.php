@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * @author    Joffrey Demetz <joffrey.demetz@gmail.com>
  * @license   MIT License; <https://opensource.org/licenses/MIT>
@@ -126,11 +128,21 @@ class HttpStatusTest extends TestCase
         }
     }
 
+    /** 3.0.0: the registry's "(TEMPORARY)" / "(OBSOLETE)" note is not in the phrase. */
+    public function testTheReasonPhrasesCarryNoNote(): void
+    {
+        $this->assertSame('Not Extended', HttpStatus::HTTP_510->getText());
+        $this->assertSame(HttpStatus::HTTP_510, HttpStatus::fromText('Not Extended'));
+
+        foreach (HttpStatus::cases() as $status) {
+            $this->assertStringNotContainsString('(', $status->getText());
+        }
+    }
+
     public function testHttp104Case(): void
     {
-        // HTTP_104 is a newer status code
         $this->assertEquals(104, HttpStatus::HTTP_104->value);
-        $this->assertEquals('Upload Resumption Supported (TEMPORARY)', HttpStatus::HTTP_104->getText());
+        $this->assertEquals('Upload Resumption Supported', HttpStatus::HTTP_104->getText());
         $this->assertEquals('HTTP_UPLOAD_RESUMPTION_SUPPORTED', HttpStatus::HTTP_104->getAlias());
     }
 

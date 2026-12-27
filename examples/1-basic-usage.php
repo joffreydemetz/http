@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * Example 1: Basic Usage - Using HttpStatus (Combined Enum)
+ * Example 1: basic usage
  *
- * This example shows how to use the HttpStatus enum which combines
- * status code, text, and alias in a single enum.
+ * A status gives its code, its reason phrase and its alias.
  *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
@@ -13,7 +14,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use JDZ\Utils\HttpStatus;
 
-echo "=== Example 1: Basic Usage with HttpStatus ===\n\n";
+echo "=== Example 1: Basic Usage ===\n\n";
 
 // Get a status code
 $status = HttpStatus::HTTP_200;

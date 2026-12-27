@@ -2,6 +2,17 @@
 
 All notable changes to `jdz/http`. Versions follow [semantic versioning](https://semver.org/).
 
+## 3.0.0 — 2026-12-27
+
+PHP >= 8.5, tested on 8.5 and 8.6. The 2.1 line stays open for fixes on PHP 8.2 to 8.4. How to move:
+[UPGRADE.md](UPGRADE.md).
+
+- **Removed**: `HttpStatusCode`, `HttpStatusText` and `HttpStatusAlias`. Use `HttpStatus`.
+- **Changed**: 104 reads "Upload Resumption Supported" and 510 "Not Extended", without the registry's
+  "(TEMPORARY)" and "(OBSOLETE)" notes, which do not belong in a status line.
+- `declare(strict_types=1)`; PHPUnit 13. The two examples about the removed enums are gone, the others
+  renumbered.
+
 ## 2.1.0 — 2026-12-20
 
 PHP 8.2 to 8.6 compatibility; still `php >=8.2`. Read [UPGRADE.md](UPGRADE.md) for what 3.0.0 changes.

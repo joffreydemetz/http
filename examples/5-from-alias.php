@@ -1,7 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * Example 7: Using fromAlias() Method
+ * Example 5: Using fromAlias() Method
  *
  * This example demonstrates the fromAlias() method which allows you to
  * get an HttpStatus enum case from its alias string (e.g., 'HTTP_OK').
@@ -13,7 +15,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use JDZ\Utils\HttpStatus;
 
-echo "=== Example 7: Using fromAlias() ===\n\n";
+echo "=== Example 5: Using fromAlias() ===\n\n";
 
 // Get status from alias string
 echo "1. Basic fromAlias() usage:\n";
