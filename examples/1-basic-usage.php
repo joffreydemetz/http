@@ -2,10 +2,10 @@
 
 /**
  * Example 1: Basic Usage - Using HttpStatus (Combined Enum)
- * 
+ *
  * This example shows how to use the HttpStatus enum which combines
  * status code, text, and alias in a single enum.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 
@@ -38,6 +38,6 @@ foreach ($commonStatuses as $status) {
         "%d - %s (%s)\n",
         $status->value,
         $status->getText(),
-        $status->getAlias()
+        $status->getAlias(),
     );
 }

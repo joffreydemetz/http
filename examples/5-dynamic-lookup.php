@@ -2,10 +2,10 @@
 
 /**
  * Example 5: Dynamic Lookup with fromName()
- * 
+ *
  * This example shows how to dynamically look up status codes
  * using the fromName() method in both approaches.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 

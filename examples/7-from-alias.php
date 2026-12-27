@@ -2,10 +2,10 @@
 
 /**
  * Example 7: Using fromAlias() Method
- * 
+ *
  * This example demonstrates the fromAlias() method which allows you to
  * get an HttpStatus enum case from its alias string (e.g., 'HTTP_OK').
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 

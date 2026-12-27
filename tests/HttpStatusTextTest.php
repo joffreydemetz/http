@@ -35,7 +35,7 @@ class HttpStatusTextTest extends TestCase
     {
         $statusCode = HttpStatusCode::HTTP_200;
         $statusText = HttpStatusText::fromHttpStatusCode($statusCode);
-        
+
         $this->assertSame(HttpStatusText::HTTP_200, $statusText);
         $this->assertEquals('OK', $statusText->value);
     }
@@ -44,7 +44,7 @@ class HttpStatusTextTest extends TestCase
     {
         $statusAlias = HttpStatusAlias::HTTP_404;
         $statusText = HttpStatusText::fromHttpStatusAlias($statusAlias);
-        
+
         $this->assertSame(HttpStatusText::HTTP_404, $statusText);
         $this->assertEquals('Not Found', $statusText->value);
     }

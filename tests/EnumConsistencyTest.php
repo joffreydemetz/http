@@ -33,7 +33,7 @@ class EnumConsistencyTest extends TestCase
                 HttpStatusCode::fromName($status->name)->value,
                 HttpStatusText::fromName($status->name)->value,
                 HttpStatusAlias::fromName($status->name)->value,
-            ]
+            ],
         );
     }
 
@@ -51,7 +51,7 @@ class EnumConsistencyTest extends TestCase
     public function testTheTrioIsDeprecated(): void
     {
         foreach ([HttpStatusCode::class, HttpStatusText::class, HttpStatusAlias::class] as $enum) {
-            $this->assertStringContainsString('@deprecated since 2.1.0', (string)(new \ReflectionEnum($enum))->getDocComment(), $enum);
+            $this->assertStringContainsString('@deprecated since 2.1.0', (string) (new \ReflectionEnum($enum))->getDocComment(), $enum);
         }
     }
 

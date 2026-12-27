@@ -2,10 +2,10 @@
 
 /**
  * Example 6: Working with All Status Categories
- * 
+ *
  * This example shows how to work with different HTTP status categories
  * (1xx, 2xx, 3xx, 4xx, 5xx) using both approaches.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 

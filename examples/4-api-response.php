@@ -2,9 +2,9 @@
 
 /**
  * Example 4: Real-World API Response
- * 
+ *
  * This example shows how to use both approaches in a real API context.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 
@@ -21,7 +21,7 @@ class ApiResponseWithHttpStatus
 {
     public function __construct(
         private HttpStatus $status,
-        private mixed $data = null
+        private mixed $data = null,
     ) {}
 
     public function send(): void
@@ -34,7 +34,7 @@ class ApiResponseWithHttpStatus
         echo json_encode([
             'status' => $this->status->value,
             'message' => $this->status->getText(),
-            'data' => $this->data
+            'data' => $this->data,
         ], JSON_PRETTY_PRINT) . "\n";
     }
 }
@@ -44,7 +44,7 @@ class ApiResponseWithSeparateEnums
 {
     public function __construct(
         private HttpStatusCode $statusCode,
-        private mixed $data = null
+        private mixed $data = null,
     ) {}
 
     public function send(): void
@@ -57,7 +57,7 @@ class ApiResponseWithSeparateEnums
         echo json_encode([
             'status' => $this->statusCode->value,
             'message' => $statusText->value,
-            'data' => $this->data
+            'data' => $this->data,
         ], JSON_PRETTY_PRINT) . "\n";
     }
 }

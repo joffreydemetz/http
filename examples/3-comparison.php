@@ -2,10 +2,10 @@
 
 /**
  * Example 3: Side-by-Side Comparison
- * 
+ *
  * This example demonstrates that HttpStatus and the three separate enums
  * produce identical results, just with different API approaches.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 

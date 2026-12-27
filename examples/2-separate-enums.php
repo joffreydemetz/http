@@ -2,10 +2,10 @@
 
 /**
  * Example 2: Using Separate Enums
- * 
+ *
  * This example shows how to use HttpStatusCode, HttpStatusText,
  * and HttpStatusAlias separately to achieve the same results as HttpStatus.
- * 
+ *
  * @author Joffrey Demetz <joffrey.demetz@gmail.com>
  */
 
@@ -45,6 +45,6 @@ foreach ($codes as $code) {
         "%d - %s (%s)\n",
         $code->value,
         $text->value,
-        $alias->value
+        $alias->value,
     );
 }
